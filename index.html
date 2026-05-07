@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Game Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: #0f1318;
+    --border: #1e2a38;
+    --accent: #00d4ff;
+    --accent2: #ff4444;
+    --green: #00ff88;
+    --text: #c8d8e8;
+    --muted: #4a6070;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(0,255,136,0.04) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.01) 40px, rgba(255,255,255,0.01) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.01) 40px, rgba(255,255,255,0.01) 41px);
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s ease;
+  }
+
+  .header .badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 12px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .header h1 {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.4));
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .panel-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(0,212,255,0.2), inset 0 0 20px rgba(0,212,255,0.03);
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+  }
+
+  .row > div:first-child { flex: 1; }
+
+  .counter {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    overflow: hidden;
+  }
+
+  .counter button {
+    background: rgba(0,212,255,0.08);
+    border: none;
+    color: var(--accent);
+    width: 40px;
+    height: 46px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+  }
+
+  .counter button:hover { background: rgba(0,212,255,0.2); }
+
+  .counter input {
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    width: 60px;
+    text-align: center;
+    clip-path: none;
+    height: 46px;
+  }
+
+  .create-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 16px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: all 0.3s;
+  }
+
+  .create-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+
+  .create-btn:hover::before { transform: translateX(0); }
+  .create-btn:hover { color: #000; }
+  .create-btn span { position: relative; z-index: 1; }
+
+  .create-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .create-btn:disabled::before { transform: translateX(-100%); }
+  .create-btn:disabled { color: var(--accent); }
+
+  /* Log */
+  .log-box {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    min-height: 200px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .log-entry {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    animation: logIn 0.3s ease;
+  }
+
+  .log-time { color: var(--muted); min-width: 60px; }
+
+  .log-ok .log-msg { color: var(--green); }
+  .log-err .log-msg { color: var(--accent2); }
+  .log-info .log-msg { color: var(--accent); }
+  .log-warn .log-msg { color: #ffaa00; }
+
+  .log-icon { min-width: 14px; }
+
+  .log-empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 60px 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    margin-top: 12px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress-bar.active { display: block; }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .stat {
+    flex: 1;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    padding: 12px;
+    text-align: center;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
+
+  .stat-val {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .stat-ok .stat-val { color: var(--green); }
+  .stat-err .stat-val { color: var(--accent2); }
+  .stat-total .stat-val { color: var(--accent); }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes logIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .spin {
+    display: inline-block;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">◆ ROBLOX OPEN CLOUD ◆</div>
+  <h1>Game Creator</h1>
+  <p>// Duplicate game Roblox otomatis via API</p>
+</div>
+
+<div class="container">
+
+  <!-- API Key -->
+  <div class="panel">
+    <div class="panel-label">🔑 Autentikasi</div>
+    <label>ROBLOX OPEN CLOUD API KEY</label>
+    <input type="text" id="apiKey" placeholder="Masukkan API Key kamu di sini..." autocomplete="off" spellcheck="false">
+    <div style="margin-top: 8px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted);">
+      → Dapatkan di: create.roblox.com → Credentials → Create API Key
+    </div>
+    <div style="margin-top: 20px;">
+      <label>UNIVERSE ID (ID game yang mau diduplicate)</label>
+      <input type="text" id="universeId" placeholder="contoh: 123456789" autocomplete="off" spellcheck="false">
+      <div style="margin-top: 8px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted);">
+        → Cari di URL game kamu: create.roblox.com/dashboard/creations/experiences/<b style="color:var(--accent)">ID_DISINI</b>/overview
+      </div>
+    </div>
+  </div>
+
+  <!-- Config -->
+  <div class="panel">
+    <div class="panel-label">⚙ Konfigurasi Game</div>
+    <div class="row">
+      <div>
+        <label>NAMA GAME (kosongkan = auto-generate)</label>
+        <input type="text" id="gameName" placeholder="contoh: My Awesome Game">
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <label>JUMLAH GAME YANG DIBUAT</label>
+      <div class="counter">
+        <button onclick="changeCount(-1)">−</button>
+        <input type="number" id="gameCount" value="1" min="1" max="20">
+        <button onclick="changeCount(1)">+</button>
+      </div>
+      <div style="margin-top: 6px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted);">
+        Maksimal 20 game sekaligus
+      </div>
+    </div>
+  </div>
+
+  <!-- Button -->
+  <button class="create-btn" id="createBtn" onclick="startCreate()">
+    <span id="btnText">⚡ DUPLICATE GAMES</span>
+  </button>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat stat-total">
+      <div class="stat-val" id="statTotal">0</div>
+      <div class="stat-label">TOTAL</div>
+    </div>
+    <div class="stat stat-ok">
+      <div class="stat-val" id="statOk">0</div>
+      <div class="stat-label">BERHASIL</div>
+    </div>
+    <div class="stat stat-err">
+      <div class="stat-val" id="statErr">0</div>
+      <div class="stat-label">GAGAL</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="panel">
+    <div class="panel-label" style="justify-content: space-between; display: flex; align-items: center;">
+      <span>📋 Log Output</span>
+      <button onclick="clearLog()" style="background:none;border:none;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:1px;">CLEAR</button>
+    </div>
+    <div class="log-box" id="logBox">
+      <div class="log-empty" id="logEmpty">// Belum ada aktivitas. Tekan CREATE GAMES untuk mulai.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let okCount = 0, errCount = 0, totalCount = 0;
+
+  function changeCount(delta) {
+    const el = document.getElementById('gameCount');
+    let val = parseInt(el.value) + delta;
+    val = Math.max(1, Math.min(20, val));
+    el.value = val;
+  }
+
+  function now() {
+    return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function addLog(type, icon, msg) {
+    const box = document.getElementById('logBox');
+    const empty = document.getElementById('logEmpty');
+    if (empty) empty.remove();
+
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type}`;
+    entry.innerHTML = `<span class="log-time">${now()}</span><span class="log-icon">${icon}</span><span class="log-msg">${msg}</span>`;
+    box.appendChild(entry);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function clearLog() {
+    const box = document.getElementById('logBox');
+    box.innerHTML = '<div class="log-empty" id="logEmpty">// Log dibersihkan.</div>';
+    okCount = 0; errCount = 0; totalCount = 0;
+    updateStats();
+    document.getElementById('progressBar').classList.remove('active');
+    document.getElementById('progressFill').style.width = '0%';
+  }
+
+  function updateStats() {
+    document.getElementById('statTotal').textContent = totalCount;
+    document.getElementById('statOk').textContent = okCount;
+    document.getElementById('statErr').textContent = errCount;
+  }
+
+  function setProgress(current, total) {
+    const pct = (current / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  async function createOneGame(apiKey, universeId, name, index, total) {
+    const gameName = name || `My Game ${index}`;
+
+    addLog('info', '⏳', `[${index}/${total}] Menduplicate game: "${gameName}"...`);
+
+    try {
+      // Step 1: Duplicate universe
+      const dupRes = await fetch(`https://apis.roblox.com/cloud/v2/universes/${universeId}:clone`, {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+      });
+
+      const dupData = await dupRes.json();
+
+      if (!dupRes.ok) {
+        errCount++;
+        const errMsg = dupData?.message || dupData?.errors?.[0]?.message || `HTTP ${dupRes.status}`;
+        addLog('err', '❌', `[${index}/${total}] Gagal duplicate! → ${errMsg}`);
+        totalCount++;
+        updateStats();
+        setProgress(index, total);
+        return;
+      }
+
+      const newUniverseId = dupData?.universeId || dupData?.id;
+
+      // Step 2: Rename game if name provided
+      if (name && newUniverseId) {
+        const renameRes = await fetch(`https://apis.roblox.com/cloud/v2/universes/${newUniverseId}`, {
+          method: 'PATCH',
+          headers: {
+            'x-api-key': apiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ displayName: gameName })
+        });
+
+        if (renameRes.ok) {
+          okCount++;
+          addLog('ok', '✅', `[${index}/${total}] Berhasil! → "${gameName}" (Universe ID: ${newUniverseId})`);
+        } else {
+          okCount++;
+          addLog('ok', '✅', `[${index}/${total}] Berhasil duplicate! (rename gagal) → ID: ${newUniverseId}`);
+        }
+      } else {
+        okCount++;
+        addLog('ok', '✅', `[${index}/${total}] Berhasil duplicate! → Universe ID: ${newUniverseId}`);
+      }
+
+    } catch (e) {
+      errCount++;
+      addLog('err', '❌', `[${index}/${total}] Error koneksi: ${e.message}`);
+    }
+
+    totalCount++;
+    updateStats();
+    setProgress(index, total);
+  }
+
+  async function startCreate() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const universeId = document.getElementById('universeId').value.trim();
+    const count = parseInt(document.getElementById('gameCount').value);
+    const baseName = document.getElementById('gameName').value.trim();
+
+    if (!apiKey) {
+      addLog('warn', '⚠', 'API Key tidak boleh kosong!');
+      return;
+    }
+
+    if (!universeId) {
+      addLog('warn', '⚠', 'Universe ID tidak boleh kosong!');
+      return;
+    }
+
+    if (!count || count < 1) {
+      addLog('warn', '⚠', 'Jumlah game minimal 1!');
+      return;
+    }
+
+    const btn = document.getElementById('createBtn');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="spin">◈</span> DUPLICATING...';
+
+    okCount = 0; errCount = 0; totalCount = 0;
+    updateStats();
+
+    const bar = document.getElementById('progressBar');
+    bar.classList.add('active');
+    document.getElementById('progressFill').style.width = '0%';
+
+    addLog('info', '🚀', `Memulai duplicate ${count} game dari Universe ID: ${universeId}...`);
+
+    for (let i = 1; i <= count; i++) {
+      const name = baseName ? (count > 1 ? `${baseName} ${i}` : baseName) : null;
+      await createOneGame(apiKey, universeId, name, i, count);
+      if (i < count) await new Promise(r => setTimeout(r, 1000));
+    }
+
+    addLog(okCount === count ? 'ok' : 'warn', '🏁',
+      `Selesai! ${okCount} berhasil, ${errCount} gagal dari ${count} game.`);
+
+    btn.disabled = false;
+    btnText.innerHTML = '⚡ DUPLICATE GAMES';
+  }
+</script>
+</body>
+</html>
